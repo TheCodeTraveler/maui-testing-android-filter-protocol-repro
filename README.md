@@ -3,7 +3,7 @@
 dotnet/android `main` taught `dotnet test` to filter and list tests on a device. The released Android SDK doesn't have this yet.
 Microsoft.Maui.Testing doesn't answer the new protocol, so `--filter` stops with an error and `--list-tests` finds no test.
 
-Issue: (link follows)
+Issue: https://github.com/dotnet/maui-labs/issues/1135
 
 ## Run it
 
