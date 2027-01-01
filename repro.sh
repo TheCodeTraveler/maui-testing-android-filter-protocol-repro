@@ -21,14 +21,16 @@ run() {
 android_commit=633af902210bf0d321a504bf502e7e6b3c2ba536
 
 build_host() {
-	if [ ! -d android ]; then
-		git clone -q --filter=blob:none --no-checkout https://github.com/dotnet/android android || exit 1
-		git -C android sparse-checkout set src/Microsoft.Android.Run src/Xamarin.Android.Tools.AndroidSdk || exit 1
-		git -C android checkout -q "$android_commit" || exit 1
-	fi
-	dotnet build host/Host.csproj -c Release -p:AndroidSource="$PWD/android" -o "$PWD/android/host" > logs/host-build.log 2>&1 ||
+	local work
+	# Outside this folder, because the project would compile the sources too.
+	work=$(mktemp -d) || exit 1
+	git clone -q --filter=blob:none --no-checkout https://github.com/dotnet/android "$work/android" &&
+		git -C "$work/android" sparse-checkout set src/Microsoft.Android.Run src/Xamarin.Android.Tools.AndroidSdk &&
+		git -C "$work/android" checkout -q "$android_commit" &&
+		cp host/Host.csproj "$work/" || exit 1
+	dotnet build "$work/Host.csproj" -c Release -p:AndroidSource="$work/android" -o "$work/out" > logs/host-build.log 2>&1 ||
 		{ tail -n 30 logs/host-build.log; exit 1; }
-	host=$PWD/android/host/Microsoft.Android.Run.dll
+	host=$work/out/Microsoft.Android.Run.dll
 }
 
 # dotnet_test <name> <argument>...
@@ -36,7 +38,7 @@ dotnet_test() {
 	local name=$1
 	shift
 	arguments=("$@")
-	run "$name" dotnet test --project Repro.csproj -f net11.0-android
+	run "$name" dotnet test -f net11.0-android
 }
 
 # expect <description> <command>...
