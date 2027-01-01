@@ -1,0 +1,35 @@
+--- a/Platforms/Android/TestInstrumentation.cs
++++ b/Platforms/Android/TestInstrumentation.cs
+@@ -13,4 +13,32 @@
+     }
+ 
+     protected override MauiTestApp CreateMauiTestApp() => MauiProgram.CreateMauiTestApp();
++
++    // The test host asks whether filters work before it sends one. The package doesn't answer or read them.
++    private bool _isFilterProbe;
++
++    public override void OnCreate(Android.OS.Bundle? arguments)
++    {
++        _isFilterProbe = arguments?.GetString("filter-protocol-probe") == "true";
++        if (arguments?.GetString("filter-test-case-b64") is string encodedFilter)
++        {
++            var filter = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(encodedFilter));
++            arguments.PutString(ArgumentsExtra, System.Text.Json.JsonSerializer.Serialize(new[] { "--filter", filter }));
++        }
++
++        base.OnCreate(arguments);
++    }
++
++    public override void OnStart()
++    {
++        if (!_isFilterProbe)
++        {
++            base.OnStart();
++            return;
++        }
++
++        var answer = new Android.OS.Bundle();
++        answer.PutString("filter-protocol-version", "1");
++        Finish(Result.Ok, answer);
++    }
+ }

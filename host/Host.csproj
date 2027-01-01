@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- dotnet/android's Microsoft.Android.Run, built from its source on main. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Microsoft.Android.Run</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(AndroidSource)/src/Microsoft.Android.Run/*.cs" />
+    <Compile Include="$(AndroidSource)/src/Xamarin.Android.Tools.AndroidSdk/**/*.cs" Exclude="$(AndroidSource)/src/Xamarin.Android.Tools.AndroidSdk/IsExternalInit.cs" />
+    <EmbeddedResource Include="$(AndroidSource)/src/Xamarin.Android.Tools.AndroidSdk/Properties/Resources.resx" LogicalName="Xamarin.Android.Tools.Properties.Resources.resources" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Testing.Platform" Version="2.2.1" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.2.1" />
+    <PackageReference Include="Mono.Options" Version="6.12.0.148" />
+  </ItemGroup>
+
+</Project>
